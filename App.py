@@ -5,19 +5,6 @@ Run:  pip install -r requirements.txt
 Then open http://127.0.0.1:5000 (it opens automatically).
 """
 
-import os
-import re
-import shutil
-import subprocess
-import tempfile
-import threading
-import uuid
-import webbrowser
-import zipfile
-
-import imageio_ffmpeg
-from flask import Flask, abort, jsonify, request, send_file
-
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = None  # no upload size limit
 
