@@ -42,7 +42,15 @@ def unique_path(folder, filename):
     return path
 
 
-
+@app.post("/convert")
+def convert():
+    sid = safe_id(request.form.get("session"))
+    bitrate = request.form.get("bitrate", "192")
+    if bitrate not in ALLOWED_BITRATES:
+        bitrate = "192"
+    f = request.files.get("file")
+    if not f:
+        return jsonify(error="No file received"), 400
 
     name = safe_name(f.filename)
     if not name.lower().endswith(".wav"):
@@ -72,6 +80,29 @@ def unique_path(folder, filename):
     out_name = os.path.basename(dst)
     return jsonify(name=out_name, size=os.path.getsize(dst))
 
+
+@app.get("/download/<sid>/<path:name>")
+def download_one(sid, name):
+    sid = safe_id(sid)
+    path = os.path.join(WORK_DIR, sid, "mp3", os.path.basename(name))
+    if not os.path.isfile(path):
+        abort(404)
+    return send_file(path, as_attachment=True, download_name=os.path.basename(name))
+
+
+@app.get("/download-all/<sid>")
+def download_all(sid):
+    sid = safe_id(sid)
+    out_dir = os.path.join(WORK_DIR, sid, "mp3")
+    files = sorted(os.listdir(out_dir)) if os.path.isdir(out_dir) else []
+    if not files:
+        abort(404)
+    zip_path = os.path.join(WORK_DIR, sid, "converted_mp3s.zip")
+    # MP3 is already compressed, so store without recompressing (much faster)
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_STORED) as z:
+        for fn in files:
+            z.write(os.path.join(out_dir, fn), fn)
+    return send_file(zip_path, as_attachment=True, download_name="converted_mp3s.zip")
 
 
 @app.post("/clear/<sid>")
