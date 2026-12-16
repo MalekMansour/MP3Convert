@@ -5,8 +5,6 @@ import subprocess
 import tempfile
 import threading
 import uuid
-import webbrowser
-import zipfile
 
 import imageio_ffmpeg
 from flask import Flask, abort, jsonify, request, send_file
