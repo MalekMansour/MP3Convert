@@ -240,7 +240,8 @@ const queue = [];
 let active = 0, done = 0, failed = 0, total = 0;
 const PARALLEL = 3;
 
-const $ = id => document.getElementById(id);, list = $('list'), allBtn = $('allBtn'),
+const $ = id => document.getElementById(id);
+const drop = $('drop'), picker = $('picker'), list = $('list'), allBtn = $('allBtn'),
       summary = $('summary'), footer = $('footer');
 
 $('seg').onclick = e => {
