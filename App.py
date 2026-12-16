@@ -98,7 +98,6 @@ def download_all(sid):
     if not files:
         abort(404)
     zip_path = os.path.join(WORK_DIR, sid, "converted_mp3s.zip")
-    # MP3 is already compressed, so store without recompressing (much faster)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_STORED) as z:
         for fn in files:
             z.write(os.path.join(out_dir, fn), fn)
