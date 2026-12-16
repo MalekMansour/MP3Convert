@@ -32,6 +32,14 @@ def safe_name(name):
     return name
 
 
+def unique_path(folder, filename):
+    base, ext = os.path.splitext(filename)
+    path = os.path.join(folder, filename)
+    n = 1
+    while os.path.exists(path):
+        path = os.path.join(folder, f"{base} ({n}){ext}")
+        n += 1
+    return path
 
 
 @app.post("/convert")
