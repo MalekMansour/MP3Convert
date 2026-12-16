@@ -80,16 +80,6 @@ def convert():
     out_name = os.path.basename(dst)
     return jsonify(name=out_name, size=os.path.getsize(dst))
 
-
-@app.get("/download/<sid>/<path:name>")
-def download_one(sid, name):
-    sid = safe_id(sid)
-    path = os.path.join(WORK_DIR, sid, "mp3", os.path.basename(name))
-    if not os.path.isfile(path):
-        abort(404)
-    return send_file(path, as_attachment=True, download_name=os.path.basename(name))
-
-
 @app.get("/download-all/<sid>")
 def download_all(sid):
     sid = safe_id(sid)
