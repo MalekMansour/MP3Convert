@@ -72,19 +72,6 @@ def unique_path(folder, filename):
     out_name = os.path.basename(dst)
     return jsonify(name=out_name, size=os.path.getsize(dst))
 
-@app.get("/download-all/<sid>")
-def download_all(sid):
-    sid = safe_id(sid)
-    out_dir = os.path.join(WORK_DIR, sid, "mp3")
-    files = sorted(os.listdir(out_dir)) if os.path.isdir(out_dir) else []
-    if not files:
-        abort(404)
-    zip_path = os.path.join(WORK_DIR, sid, "converted_mp3s.zip")
-    # MP3 is already compressed, so store without recompressing (much faster)
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_STORED) as z:
-        for fn in files:
-            z.write(os.path.join(out_dir, fn), fn)
-    return send_file(zip_path, as_attachment=True, download_name="converted_mp3s.zip")
 
 
 @app.post("/clear/<sid>")
