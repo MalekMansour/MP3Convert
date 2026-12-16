@@ -42,15 +42,7 @@ def unique_path(folder, filename):
     return path
 
 
-@app.post("/convert")
-def convert():
-    sid = safe_id(request.form.get("session"))
-    bitrate = request.form.get("bitrate", "192")
-    if bitrate not in ALLOWED_BITRATES:
-        bitrate = "192"
-    f = request.files.get("file")
-    if not f:
-        return jsonify(error="No file received"), 400
+
 
     name = safe_name(f.filename)
     if not name.lower().endswith(".wav"):
