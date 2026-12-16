@@ -180,23 +180,6 @@ PAGE = r"""<!DOCTYPE html>
   .track.busy { width:100%; animation:pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity:.3; } }
 
-  footer { display:flex; justify-content:flex-end; gap:8px; padding:12px 16px;
-           border-top:1px solid var(--line); background:var(--soft); }
-  footer.hidden { display:none; }
-  .btn { font:inherit; font-size:14px; border-radius:9px; padding:8px 16px; cursor:pointer;
-         border:1px solid var(--line); background:var(--card); color:var(--text); }
-  .btn.primary { background:var(--accent); border-color:var(--accent); color:#0f0f11; font-weight:550; }
-  .btn:disabled { opacity:.45; cursor:not-allowed; }
-  .note { text-align:center; color:var(--muted); font-size:12px; margin-top:16px; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>WAV to MP3</h1>
-    <p class="sub">Convert as many files as you want.</p>
-  </header>
-
   <div class="card">
     <div id="drop">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
