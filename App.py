@@ -221,11 +221,7 @@ PAGE = r"""<!DOCTYPE html>
 
     <ul id="list"></ul>
 
-    <footer id="footer" class="hidden">
-      <button id="clearBtn" class="btn">Clear</button>
-      <button id="allBtn" class="btn primary" disabled>Download all</button>
-    </footer>
-  </div>
+
 
   <p class="note">Files stay on your computer and are deleted when you close the app.</p>
 </div>
