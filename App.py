@@ -276,6 +276,70 @@ function addFiles(files){
     if (!file.name.toLowerCase().endsWith('.wav')){
       status.textContent = 'Skipped, not a .wav file'; status.classList.add('err'); continue;
     }
+    status.textContent = 'Waiting';
+    total++; queue.push({file, li});
+  }
+  update(); pump();
+}
+
+function pump(){ while (active < PARALLEL && queue.length){ active++; upload(queue.shift()); } }
+
+function upload({file, li}){
+  const status = li.querySelector('.status'), track = li.querySelector('.track');
+  const fd = new FormData();
+  fd.append('session', session); fd.append('bitrate', bitrate); fd.append('file', file);
+  status.textContent = 'Uploading';
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/convert');
+  xhr.upload.onprogress = e => { if (e.lengthComputable) track.style.width = (e.loaded/e.total*100)+'%'; };
+  xhr.upload.onload = () => { track.classList.add('busy'); status.textContent = 'Converting'; };
+  xhr.onload = () => {
+    track.remove();
+    let data = {}; try { data = JSON.parse(xhr.responseText); } catch(e){}
+    if (xhr.status === 200){
+      done++;
+      li.classList.add('done');
+      li.querySelector('.icon').textContent = 'MP3';
+      li.querySelector('.name').textContent = data.name;
+      status.textContent = fmtSize(data.size) + ' · ' + bitrate + ' kbps';
+      const a = document.createElement('a');
+      a.className = 'dl'; a.title = 'Download'; a.innerHTML = DL_ICON;
+      a.href = `/download/${session}/${encodeURIComponent(data.name)}`;
+      li.appendChild(a);
+    } else {
+      failed++;
+      status.textContent = data.error || ('Error ' + xhr.status); status.classList.add('err');
+      li.insertAdjacentHTML('beforeend', '<span class="pill err">Failed</span>');
+    }
+    finish();
+  };
+  xhr.onerror = () => { track.remove(); failed++; status.textContent = 'Connection error'; status.classList.add('err'); finish(); };
+  xhr.send(fd);
+}
+
+function finish(){ active--; update(); pump(); }
+
+function update(){
+  const pending = total - done - failed;
+  summary.textContent = !total ? '' : (pending ? `${done} of ${total} converted` : `All done · ${done} converted`)
+    + (failed ? `, ${failed} failed` : '');
+  allBtn.disabled = done === 0;
+  allBtn.textContent = done > 1 ? `Download all (${done})` : 'Download all';
+  footer.classList.toggle('hidden', list.children.length === 0);
+}
+
+allBtn.onclick = () => { window.location = `/download-all/${session}`; };
+
+$('clearBtn').onclick = async () => {
+  if (active || queue.length){ if (!confirm('Files are still converting. Clear anyway?')) return; queue.length = 0; }
+  await fetch(`/clear/${session}`, {method:'POST'});
+  session = newId();
+  list.innerHTML = ''; done = failed = total = 0; update();
+};
+</script>
+</body>
+</html>"""
 
 
 if __name__ == "__main__":
