@@ -104,6 +104,12 @@ def download_all(sid):
     return send_file(zip_path, as_attachment=True, download_name="converted_mp3s.zip")
 
 
+@app.post("/clear/<sid>")
+def clear(sid):
+    sid = safe_id(sid)
+    shutil.rmtree(os.path.join(WORK_DIR, sid), ignore_errors=True)
+    return jsonify(ok=True)
+
 
 @app.get("/")
 def index():
